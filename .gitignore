@@ -1,0 +1,15 @@
+# 向量数据库及缓存数据
+chroma_data/
+chroma_storage/
+chunks_storage/
+kb_data/
+podcast_cache/
+uploads/
+kb_index.json
+
+# 日志与环境配置文件
+logs/
+.env
+.idea/
+__pycache__/
+*.pyc

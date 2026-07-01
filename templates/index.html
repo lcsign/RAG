@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>忆栈</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h12v16H5a2 2 0 0 1-2-2V5z" fill="currentColor"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="currentColor"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="currentColor"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 3v10M5 10l7-7 7 7M5 21h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="icon-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="currentColor"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V6M10 6V4a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="icon-summary" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="icon-podcast" viewBox="0 0 24 24"><path d="M12 1a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0V5a4 4 0 0 0-4-4z" fill="currentColor"/><path d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V21H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-3.08A7 7 0 0 0 19 11z" fill="currentColor"/></symbol>
+    <symbol id="icon-reader" viewBox="0 0 24 24"><path d="M2 5a2 2 0 0 1 2-2h6v18H4a2 2 0 0 1-2-2zM22 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z" fill="currentColor" opacity="0.85"/></symbol>
+</svg>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <svg class="icon" style="color:var(--accent)"><use href="#icon-book"></use></svg>
+            忆栈
+        </div>
+        <button class="btn-new-kb" onclick="openNewKBDialog()">
+            <svg class="icon"><use href="#icon-folder"></use></svg>
+            新建知识库
+        </button>
+    </div>
+    <div class="sidebar-section-label">我的知识库</div>
+    <div class="kb-list" id="kbList">
+        <div class="kb-empty">暂无知识库<br>点击上方按钮新建</div>
+    </div>
+</div>
+
+<div class="main">
+    <div class="welcome" id="welcomeView">
+        <svg class="icon-lg" style="opacity:0.4;width:40px;height:40px;color:var(--accent)"><use href="#icon-book"></use></svg>
+        <h2>选择或新建知识库</h2>
+        <p>在左侧选择一个知识库开始问答</p>
+    </div>
+
+    <div id="kbView" style="display:none; flex:1; flex-direction:column; overflow:hidden;">
+        <div class="topbar">
+            <div class="topbar-title" id="topbarTitle">知识库名称</div>
+            <span class="topbar-badge badge-blue" id="badgeDocs">0 文档</span>
+            <span class="topbar-badge badge-green" id="badgeVecs">0 向量</span>
+            <span class="memory-badge" title="已开启多轮对话记忆">记忆 ON</span>
+        </div>
+
+        <div class="main-content">
+            <div class="top-section">
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg class="icon"><use href="#icon-doc"></use></svg>
+                                文档管理
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="upload-zone" id="uploadZone">
+                                <svg class="icon"><use href="#icon-upload"></use></svg>
+                                <span id="uploadLabel" style="font-size:12px">拖放或点击选择文件 <small style="opacity:0.5">TXT · PDF · DOCX</small></span>
+                                <input type="file" id="fileInput" accept=".txt,.pdf,.docx">
+                            </div>
+                            <div class="upload-params">
+                                <div class="param-group">
+                                    <label>分块大小</label>
+                                    <input type="number" id="chunkSize" value="1000" min="100">
+                                </div>
+                                <div class="param-group">
+                                    <label>重叠大小</label>
+                                    <input type="number" id="chunkOverlap" value="200" min="0">
+                                </div>
+                            </div>
+                            <button class="btn-primary" onclick="uploadFile()">上传并向量化</button>
+                            <div class="progress-wrap" id="progressWrap">
+                                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                                <div class="progress-label" id="progressLabel"></div>
+                            </div>
+                            <div class="upload-result" id="uploadResult"></div>
+                            <div class="section-label">文档列表 <small style="font-weight:400;color:var(--text-muted);text-transform:none">· 点击文档名进入阅读模式</small></div>
+                            <div class="doc-list" id="docList"><div class="doc-empty">暂无文档</div></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg class="icon"><use href="#icon-search"></use></svg>
+                                搜索
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="search-tabs">
+                                <button class="search-tab active" id="tabKw" onclick="switchSearchTab('kw')">关键词</button>
+                                <button class="search-tab" id="tabVec" onclick="switchSearchTab('vec')">语义</button>
+                            </div>
+                            <div class="search-hint" id="searchHint">精确匹配关键词 · 点击结果跳转原文</div>
+                            <div class="search-row">
+                                <input type="text" class="search-input" id="searchInput" placeholder="输入搜索内容...">
+                                <button onclick="doSearch()" style="background:var(--accent);border:none;border-radius:8px;padding:7px 12px;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">搜索</button>
+                            </div>
+                            <div class="search-results" id="searchResults"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-section">
+                <div class="qa-card">
+                    <div class="qa-card-header">
+                        <div class="card-title" style="font-size:12px">
+                            <svg class="icon"><use href="#icon-chat"></use></svg>
+                            智能问答
+                        </div>
+                        <div class="qa-card-actions">
+
+                            <button class="qa-header-btn" onclick="clearChat()">清空对话</button>
+                        </div>
+                    </div>
+
+
+
+                    <div class="qa-chat" id="qaChat">
+                        <div class="qa-empty">向 AI 提问，它将基于本知识库回答<br><small style="color:var(--text-muted)">Enter 发送 · Shift+Enter 换行 · 已开启多轮记忆 · 回答中的参考来源可点击跳转原文</small></div>
+                    </div>
+
+                    <div class="qa-input-row">
+                        <textarea class="qa-textarea" id="qaInput" placeholder="输入你的问题..." rows="1" oninput="autoResize(this)"></textarea>
+                        <button class="qa-send" id="qaSendBtn" onclick="sendQuestion()">
+                            <svg class="icon"><use href="#icon-send"></use></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分块模态框 -->
+<div class="modal-overlay" id="chunkModal" onclick="if(event.target===this)closeChunkModal()">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="chunkModalTitle">分块详情</h3>
+            <button class="modal-close-btn" onclick="closeChunkModal()">✕</button>
+        </div>
+        <div class="modal-body" id="chunkModalBody"></div>
+    </div>
+</div>
+
+<!-- 总结模态框 -->
+<div class="modal-overlay" id="summaryModal" onclick="if(event.target===this)closeSummaryModal()">
+    <div class="modal summary-modal">
+        <div class="modal-head">
+            <h3 id="summaryModalTitle">文档总结</h3>
+            <button class="modal-close-btn" onclick="closeSummaryModal()">✕</button>
+        </div>
+        <div class="summary-meta" id="summaryMeta"></div>
+        <div class="summary-body">
+            <div class="summary-content" id="summaryContent">
+                <div class="summary-loading">
+                    <div class="dots"><span></span><span></span><span></span></div>
+                    正在分析文档...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 播客模态框 -->
+<div class="modal-overlay" id="podcastModal" onclick="if(event.target===this)closePodcastModal()">
+    <div class="modal podcast-modal">
+        <div class="modal-head">
+            <h3 id="podcastModalTitle">生成播客</h3>
+            <button class="modal-close-btn" onclick="closePodcastModal()">✕</button>
+        </div>
+        <div id="podcastModalBody">
+            <div class="podcast-status">
+                <div class="podcast-generating">
+                    <div class="dots"><span></span><span></span><span></span></div>
+                    加载中...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- KB dialog -->
+<div class="dialog-overlay" id="kbDialog" onclick="if(event.target===this)closeKBDialog()">
+    <div class="dialog">
+        <h3 id="dialogTitle">新建知识库</h3>
+        <input type="text" id="dialogInput" placeholder="输入名称..." maxlength="40">
+        <div class="dialog-btns">
+            <button class="btn-sm btn-sm-ghost" onclick="closeKBDialog()">取消</button>
+            <button class="btn-sm btn-sm-primary" onclick="confirmKBDialog()">确认</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

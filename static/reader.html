@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>阅读 - 忆栈</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/reader.css">
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="currentColor"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+
+<!-- 顶部栏 -->
+<div class="reader-topbar">
+    <button class="btn-back" onclick="history.back()" title="返回知识库">
+        <svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6"><use href="#icon-back"></use></svg>
+        返回
+    </button>
+    <div class="reader-doc-name" id="readerDocName">加载中...</div>
+    <span class="reader-badge" id="readerChunkCount"></span>
+</div>
+
+<!-- 常驻功能提示条 -->
+<div class="reader-tip-bar">
+    💡 选中左侧文档中的任意文字，即可针对该内容直接提问
+</div>
+
+<!-- 主体 -->
+<div class="reader-body">
+
+    <!-- 左侧文档区 -->
+    <div class="reader-pane" id="readerPane">
+        <div class="reader-loading" id="readerLoading">
+            <div class="dots"><span></span><span></span><span></span></div>
+            正在加载文档...
+        </div>
+        <div class="reader-content" id="readerContent" style="display:none"></div>
+    </div>
+
+    <!-- 划词弹窗 -->
+    <div class="selection-popup" id="selectionPopup">
+        <span class="popup-selected-text" id="popupSelectedText"></span>
+        <button class="btn-ask-selection" onclick="askSelection()">就此提问</button>
+    </div>
+
+    <!-- 右侧对话面板 -->
+    <div class="reader-chat-pane">
+        <div class="chat-pane-header">
+            <div class="chat-pane-title">
+                <svg style="width:14px;height:14px;fill:currentColor"><use href="#icon-chat"></use></svg>
+                文档问答
+            </div>
+            <button class="btn-clear-reader" onclick="clearReaderChat()">清空</button>
+        </div>
+
+        <div class="reader-chat-messages" id="readerChatMessages">
+            <div class="reader-chat-empty">
+                选中文档中的文字可直接提问<br>
+                <small style="color:var(--text-muted)">或在下方输入框自由提问</small>
+            </div>
+        </div>
+
+        <div class="reader-input-row">
+            <textarea class="reader-textarea" id="readerInput"
+                placeholder="输入问题..." rows="1"
+                oninput="autoResizeReader(this)"></textarea>
+            <button class="reader-send-btn" id="readerSendBtn" onclick="sendReaderQuestion()">
+                <svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6"><use href="#icon-send"></use></svg>
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script src="/static/reader.js"></script>
+</body>
+</html>
